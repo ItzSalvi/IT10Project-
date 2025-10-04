@@ -83,7 +83,7 @@
                                     </div>
                                     <div class="text-right">
                                         <div class="text-sm font-medium text-gray-900">
-                                            {{ $item->quantity }} bottles
+                                            {{ $item->quantity }} bottles     
                                         </div>
                                         <div class="text-sm text-green-600">
                                             {{ $item->quantity * $item->points_per_bottle }} points

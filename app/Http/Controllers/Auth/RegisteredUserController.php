@@ -48,7 +48,12 @@ class RegisteredUserController extends Controller
 
         event(new Registered($user));
 
-        Auth::login($user);
+        // ✅ Mark user as logged in
+        $user = Auth::user();
+        if ($user) {
+            $user->is_logged_in = true;
+            $user->save();
+        }
 
         return redirect(route('dashboard', absolute: false));
     }

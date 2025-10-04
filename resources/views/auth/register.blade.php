@@ -1,27 +1,25 @@
 <x-guest-layout>
-    <div class="min-h-screen flex items-center justify-center bg-gradient-to-br from-green-50 via-white to-blue-50 py-12 px-4 sm:px-6 lg:px-8">
-        <div class="max-w-md w-full space-y-8">
+    <div class="min-h-screen flex items-center justify-center bg-eco-50 py-8 sm:py-12 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-sm sm:max-w-md w-full">
             <!-- Header -->
-            <div class="text-center">
-                <div class="mx-auto h-16 w-16 bg-gradient-to-r from-green-500 to-blue-500 rounded-full flex items-center justify-center mb-4">
-                    <svg class="h-8 w-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"></path>
-                    </svg>
+            <div class="text-center mb-8">
+                <div class="mx-auto mb-8 flex justify-center">
+                    <x-application-logo class="w-32 h-16 sm:w-40 sm:h-20 md:w-48 md:h-24 lg:w-56 lg:h-28 xl:w-64 xl:h-32" />
                 </div>
-                <h2 class="text-3xl font-bold text-gray-900">Join Our Community</h2>
-                <p class="mt-2 text-sm text-gray-600">Start your bottle recycling journey today</p>
+                <h2 class="text-2xl sm:text-3xl font-bold text-earth-800">Join Our Community</h2>
+                <p class="mt-2 text-sm text-eco-600">Start your bottle recycling journey today</p>
             </div>
 
             <!-- Registration Form -->
-            <div class="bg-white py-8 px-6 shadow-xl rounded-2xl border border-gray-100">
-                <form method="POST" action="{{ route('register') }}" class="space-y-6">
+            <div class="card-eco p-6 sm:p-8">
+                <form method="POST" action="{{ route('register') }}" class="space-y-5">
         @csrf
 
                     <!-- Name Fields -->
                     <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
                         <!-- First Name -->
                         <div>
-                        <label for="fname" class="block text-sm font-medium text-gray-700 mb-2">
+                        <label for="fname" class="block text-sm font-medium text-earth-700 mb-2">
                             First Name *
                         </label>
                         <input id="fname" 
@@ -30,7 +28,7 @@
                                autocomplete="given-name" 
                                required 
                                value="{{ old('fname') }}"
-                               class="block w-full px-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition duration-200 @error('fname') border-red-300 focus:ring-red-500 focus:border-red-500 @enderror" 
+                               class="input-eco w-full px-3 py-3 @error('fname') border-red-300 focus:ring-red-500 focus:border-red-500 @enderror" 
                                placeholder="John">
                             @error('fname')
                                 <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
@@ -39,7 +37,7 @@
 
                         <!-- Middle Name -->
                         <div>
-                        <label for="mname" class="block text-sm font-medium text-gray-700 mb-2">
+                        <label for="mname" class="block text-sm font-medium text-earth-700 mb-2">
                             Middle Name
                         </label>
                         <input id="mname" 
@@ -47,7 +45,7 @@
                                type="text" 
                                autocomplete="additional-name" 
                                value="{{ old('mname') }}"
-                               class="block w-full px-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition duration-200 @error('mname') border-red-300 focus:ring-red-500 focus:border-red-500 @enderror" 
+                               class="block w-full px-3 py-3 border input-eco transition duration-200 @error('mname') border-red-300 focus:ring-red-500 focus:border-red-500 @enderror" 
                                placeholder="Michael">
                             @error('mname')
                                 <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
@@ -56,7 +54,7 @@
 
                         <!-- Last Name -->
         <div>
-                        <label for="lname" class="block text-sm font-medium text-gray-700 mb-2">
+                        <label for="lname" class="block text-sm font-medium text-earth-700 mb-2">
                             Last Name *
                         </label>
                         <input id="lname" 
@@ -65,7 +63,7 @@
                                autocomplete="family-name" 
                                required 
                                value="{{ old('lname') }}"
-                               class="block w-full px-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition duration-200 @error('lname') border-red-300 focus:ring-red-500 focus:border-red-500 @enderror" 
+                               class="block w-full px-3 py-3 border input-eco transition duration-200 @error('lname') border-red-300 focus:ring-red-500 focus:border-red-500 @enderror" 
                                placeholder="Doe">
                             @error('lname')
                                 <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
@@ -75,7 +73,7 @@
 
         <!-- Email Address -->
                     <div>
-                        <label for="email" class="block text-sm font-medium text-gray-700 mb-2">
+                        <label for="email" class="block text-sm font-medium text-earth-700 mb-2">
                             Email Address *
                         </label>
                         <input id="email" 
@@ -84,7 +82,7 @@
                                autocomplete="email" 
                                required 
                                value="{{ old('email') }}"
-                               class="block w-full px-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition duration-200 @error('email') border-red-300 focus:ring-red-500 focus:border-red-500 @enderror" 
+                               class="block w-full px-3 py-3 border input-eco transition duration-200 @error('email') border-red-300 focus:ring-red-500 focus:border-red-500 @enderror" 
                                placeholder="john.doe@example.com">
                         @error('email')
                             <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
@@ -93,7 +91,7 @@
 
         <!-- Password -->
                     <div>
-                        <label for="password" class="block text-sm font-medium text-gray-700 mb-2">
+                        <label for="password" class="block text-sm font-medium text-earth-700 mb-2">
                             Password *
                         </label>
                         <input id="password" 
@@ -101,7 +99,7 @@
                             type="password"
                                autocomplete="new-password" 
                                required
-                               class="block w-full px-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition duration-200 @error('password') border-red-300 focus:ring-red-500 focus:border-red-500 @enderror" 
+                               class="block w-full px-3 py-3 border input-eco transition duration-200 @error('password') border-red-300 focus:ring-red-500 focus:border-red-500 @enderror" 
                                placeholder="Create a strong password">
                         @error('password')
                             <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
@@ -110,7 +108,7 @@
 
         <!-- Confirm Password -->
                     <div>
-                        <label for="password_confirmation" class="block text-sm font-medium text-gray-700 mb-2">
+                        <label for="password_confirmation" class="block text-sm font-medium text-earth-700 mb-2">
                             Confirm Password *
                         </label>
                         <input id="password_confirmation" 
@@ -118,7 +116,7 @@
                             type="password"
                                autocomplete="new-password" 
                                required
-                               class="block w-full px-3 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition duration-200 @error('password_confirmation') border-red-300 focus:ring-red-500 focus:border-red-500 @enderror" 
+                               class="block w-full px-3 py-3 border input-eco transition duration-200 @error('password_confirmation') border-red-300 focus:ring-red-500 focus:border-red-500 @enderror" 
                                placeholder="Confirm your password">
                         @error('password_confirmation')
                             <p class="mt-2 text-sm text-red-600">{{ $message }}</p>
@@ -128,16 +126,16 @@
                     <!-- Register Button -->
                     <div>
                         <button type="submit" 
-                                class="w-full flex justify-center py-3 px-4 border border-transparent text-sm font-medium rounded-lg text-white bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition duration-200 transform hover:scale-105">
+                                class="w-full flex justify-center py-3 px-4 border border-transparent text-sm font-medium rounded-lg text-white btn-eco-primary focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition duration-200 transform hover:scale-105">
                             Create Account
                         </button>
         </div>
 
                     <!-- Login Link -->
                     <div class="text-center">
-                        <p class="text-sm text-gray-600">
+                        <p class="text-sm text-eco-600">
                             Already have an account? 
-                            <a href="{{ route('login') }}" class="font-medium text-blue-600 hover:text-blue-500 transition duration-200">
+                            <a href="{{ route('login') }}" class="font-medium text-eco-600 hover:text-eco-700 transition duration-200">
                                 Sign in here
                             </a>
                         </p>

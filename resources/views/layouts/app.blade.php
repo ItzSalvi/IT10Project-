@@ -15,13 +15,13 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
     <body class="font-sans antialiased transition-colors duration-300" id="body">
-        <div class="min-h-screen bg-gray-100 dark:bg-gray-900 transition-colors duration-300" id="main-container">
+        <div class="min-h-screen bg-eco-50 transition-colors duration-300" id="main-container">
             @include('layouts.navigation')
 
             <!-- Page Heading -->
             @isset($header)
-                <header class="bg-white dark:bg-gray-800 shadow transition-colors duration-300">
-                    <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
+                <header class="bg-white/95 backdrop-blur-sm border-b border-eco-100 shadow-sm transition-colors duration-300">
+                    <div class="max-w-7xl mx-auto py-4 sm:py-6 px-3 sm:px-4 lg:px-6 xl:px-8">
                         {{ $header }}
                     </div>
                 </header>

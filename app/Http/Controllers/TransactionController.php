@@ -21,14 +21,50 @@ class TransactionController extends Controller
         return view('transactions.index', compact('transactions'));
     }
 
+    public function bottleDetected(Request $request)
+    {
+        $userId = $request->input('user_id');
+
+        // find or create a pending transaction
+        $transaction = Transaction::firstOrCreate(
+            ['user_id' => $userId, 'status' => 'pending'],
+            ['total_bottles' => 0, 'total_points' => 0]
+        );
+
+        // increment bottles
+        $transaction->total_bottles += 1;
+        $transaction->total_points = $transaction->total_bottles * config('app.points_per_bottle', 1);
+        $transaction->save();
+
+        return response()->json([
+            'success' => true,
+            'bottles' => $transaction->total_bottles,
+            'points' => $transaction->total_points
+        ]);
+    }
+
+
     public function create()
     {
         $pointsPerBottle = Cache::get('points_per_bottle', 10);
+
+        // Reset any pending bottles for the user
+        if (auth()->check()) {
+            $pending = auth()->user()->transactions()
+                ->latest()
+                ->first();
+
+            // Also reset session cache for bottles
+            $key = "session_bottles_user_" . auth()->id();
+            Cache::put($key, 0);
+        }
+
         return view('transactions.create', compact('pointsPerBottle'));
     }
 
+
     public function store(Request $request)
-    {
+    {   
         $request->validate([
             'total_bottles' => 'required|integer|min:1',
         ]);
@@ -51,6 +87,9 @@ class TransactionController extends Controller
             // Update user's total points
             Auth::user()->increment('total_points', $totalPoints);
 
+            // ✅ Clear session cache for bottles after saving
+            Cache::forget("session_bottles_user_" . Auth::id());
+
             DB::commit();
 
             return redirect()->route('transactions.index')
@@ -60,6 +99,8 @@ class TransactionController extends Controller
             return back()->with('error', 'Failed to record transaction. Please try again.');
         }
     }
+
+
 
     public function show(Transaction $transaction)
     {

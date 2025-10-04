@@ -1,54 +1,54 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="container mx-auto px-4 py-8">
-    <div class="flex justify-between items-center mb-6">
-        <div>
-            <h1 class="text-3xl font-bold text-gray-900">Available Rewards</h1>
-            <p class="mt-2 text-sm text-gray-600">Your current points: <span class="font-semibold text-blue-600">{{ $userPoints }}</span></p>
-        </div>
-        <div class="flex space-x-2">
+    <div class="container-responsive py-responsive-lg">
+        <div class="flex-responsive-col justify-responsive-between items-responsive-center gap-responsive mb-responsive-md">
+            <div class="flex-1 min-w-0">
+                <h1 class="text-responsive-2xl font-bold text-earth-800">Available Rewards</h1>
+                <p class="mt-2 text-responsive-sm text-eco-600">Your current points: <span class="font-semibold text-eco-600">{{ $userPoints }}</span></p>
+            </div>
+        <div class="flex-responsive-wrap gap-responsive-sm">
             @if(Auth::user()->isAdmin())
-                <button onclick="openAddRewardModal()" class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded">
+                <button onclick="openAddRewardModal()" class="btn-eco-primary">
                     Add Reward
                 </button>
             @endif
-            <a href="{{ route('redemptions.create') }}" class="bg-green-500 hover:bg-green-700 text-white font-bold py-2 px-4 rounded">
+            <a href="{{ route('redemptions.create') }}" class="btn-eco-secondary">
                 Redeem Rewards
             </a>
         </div>
     </div>
 
     @if(session('success'))
-        <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded mb-4">
+        <div class="bg-eco-100 border border-eco-400 text-eco-700 px-3 sm:px-4 py-2 sm:py-3 rounded-lg mb-3 sm:mb-4 text-sm">
             {{ session('success') }}
         </div>
     @endif
 
     @if(session('error'))
-        <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
+        <div class="bg-red-100 border border-red-400 text-red-700 px-3 sm:px-4 py-2 sm:py-3 rounded-lg mb-3 sm:mb-4 text-sm">
             {{ session('error') }}
         </div>
     @endif
 
     @if($rewards->count() > 0)
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div class="grid-responsive-3 gap-responsive">
             @foreach($rewards as $reward)
-                <div class="bg-white rounded-lg shadow-md overflow-hidden hover:shadow-lg transition-shadow duration-200">
-                    <div class="p-6">
-                        <div class="flex items-center justify-between mb-4">
-                            <h3 class="text-lg font-semibold text-gray-900">{{ $reward->name }}</h3>
-                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                <div class="card-eco overflow-hidden">
+                    <div class="p-responsive">
+                        <div class="flex items-start justify-between mb-responsive-sm">
+                            <h3 class="text-responsive-lg font-semibold text-earth-800 flex-1 min-w-0 pr-2">{{ $reward->name }}</h3>
+                            <span class="inline-flex items-center px-2 sm:px-2.5 py-0.5 rounded-full text-responsive-sm font-medium bg-eco-100 text-eco-800 flex-shrink-0">
                                 {{ $reward->stock }} in stock
                             </span>
                         </div>
                         
                         @if($reward->description)
-                            <p class="text-sm text-gray-600 mb-4">{{ $reward->description }}</p>
+                            <p class="text-xs sm:text-sm text-eco-600 mb-3 sm:mb-4">{{ $reward->description }}</p>
                         @endif
 
                         <div class="flex items-center justify-between">
-                            <div class="text-2xl font-bold text-blue-600">
+                            <div class="text-2xl font-bold text-eco-600">
                                 {{ $reward->points_req }} pts
                             </div>
                             <div class="flex space-x-1">
@@ -58,7 +58,7 @@
                                 </a>
                                 @if(Auth::user()->isAdmin())
                                     <a href="{{ route('rewards.edit', $reward) }}" 
-                                       class="bg-blue-500 hover:bg-blue-700 text-white text-xs font-medium py-1 px-2 rounded">
+                                       class="bg-eco-500 hover:bg-eco-600 text-white text-xs font-medium py-1 px-2 rounded">
                                         Edit
                                     </a>
                                 @endif
@@ -179,7 +179,7 @@
                            id="status" 
                            value="1"
                            {{ old('status', true) ? 'checked' : '' }}
-                           class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
+                           class="h-4 w-4 text-eco-600 focus:ring-blue-500 border-gray-300 rounded">
                     <label for="status" class="ml-2 block text-sm text-gray-900">
                         Active (available for redemption)
                     </label>
@@ -193,7 +193,7 @@
                         Cancel
                     </button>
                     <button type="submit" 
-                            class="bg-blue-500 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded">
+                            class="bg-eco-500 hover:bg-eco-600 text-white font-medium py-2 px-4 rounded">
                         Create Reward
                     </button>
                 </div>

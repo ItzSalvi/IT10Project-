@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\BottleController;
+use App\Http\Controllers\TransactionController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -8,24 +9,42 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 | API Routes
 |--------------------------------------------------------------------------
-|
-| Here is where you can register API routes for your application. These
-| routes are loaded by the RouteServiceProvider and all of them will
-| be assigned to the "api" middleware group. Make something great!
-|
 */
-
-Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
-    return $request->user();
-});
-
-// Bottle recycling API routes
-// Check if user is logged in
-Route::get('/check-login/{userId}', [BottleController::class, 'checkLogin']);
-
-// Handle bottle insertion from Arduino
-Route::post('/bottle-inserted', [BottleController::class, 'bottleInserted']);
-
-// Get session status for Arduino connection
+Route::post('/transactions/bottle-detected', [TransactionController::class, 'bottleDetected']);
 Route::get('/session-status', [BottleController::class, 'getSessionStatus']);
+// Bottle recycling API routes
+Route::get('/check-login', function() {
+    // For simplicity, check the first user marked as logged in
+    $user = User::where('is_logged_in', true)->first();
 
+    if ($user) {
+        return response()->json([
+            'logged_in' => true,
+            'total_points' => $user->total_points,
+            'current_transaction_bottles' => $user->current_transaction_bottles ?? 0,
+        ]);
+    }
+
+    return response()->json([
+        'logged_in' => false,
+        'total_points' => 0,
+        'current_transaction_bottles' => 0,
+    ]);
+});
+// Bottle recycling API routes
+Route::get('/check-login', [BottleController::class, 'checkLogin']);
+Route::post('/bottle-inserted', [BottleController::class, 'bottleInserted']);
+Route::get('/session-status', [BottleController::class, 'getSessionStatus']);
+Route::post('/add-bottle', [BottleController::class, 'addBottle']);
+
+// New route to get current points
+Route::get('/current-points', function() {
+    $user = Auth::user(); // uses web session
+    if ($user) {
+        return response()->json([
+            'logged_in' => true,
+            'total_points' => $user->total_points,
+        ]);
+    }
+    return response()->json(['logged_in' => false]);
+});

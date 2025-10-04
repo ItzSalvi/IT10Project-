@@ -2,159 +2,158 @@
 
 namespace App\Http\Controllers\Api;
 
+use Illuminate\Support\Facades\Cache;
 use App\Http\Controllers\Controller;
-use App\Models\User;
-use App\Models\Transaction;
-use App\Models\TransactionItem;
 use Illuminate\Http\Request;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Log;
+use App\Providers\RouteServiceProvider;
+use App\Models\User;
+
 
 class BottleController extends Controller
 {
-    /**
-     * Check if a user is logged in
-     */
-    public function checkLogin($userId)
+    public function store(Request $request): RedirectResponse
     {
-        try {
-            $user = User::find($userId);
-            
-            if (!$user) {
-                return response()->json([
-                    'logged_in' => false,
-                    'message' => 'User not found'
-                ], 404);
-            }
+        $request->authenticate();
+        $request->session()->regenerate();
 
-            // Check if user has an active session (simplified check)
-            // In a real implementation, you might want to check session tokens
-            return response()->json([
-                'logged_in' => true,
-                'user_id' => $user->id,
-                'user_name' => $user->full_name,
-                'total_points' => $user->total_points ?? 0
-            ]);
+        // Mark this user as active
+        $user = auth()->user();
+        $user->is_logged_in = true;
+        $user->save();
 
-        } catch (\Exception $e) {
-            Log::error('Login check failed: ' . $e->getMessage());
-            return response()->json([
-                'logged_in' => false,
-                'message' => 'Error checking login status'
-            ], 500);
-        }
+        return redirect()->intended(RouteServiceProvider::HOME);
     }
 
-    /**
-     * Handle bottle insertion from Arduino
-     */
+    public function checkLogin()
+    {
+        $user = User::where('is_logged_in', true)->first();
+
+        if ($user) {
+            // Just get latest transaction (since no "status" column exists)
+            $transaction = $user->transactions()->latest()->first();
+
+            $currentBottles = $transaction ? $transaction->total_bottles : 0;
+            $totalPoints = $user->total_points;
+
+            return response()->json([
+                'logged_in' => true,
+                'total_points' => $totalPoints,
+                'current_transaction_bottles' => $currentBottles,
+                'user_id' => $user->id,
+                'user_name' => trim("{$user->fname} {$user->mname} {$user->lname}"),
+            ]);
+        }
+
+        return response()->json([
+            'logged_in' => false,
+            'total_points' => 0,
+            'user_id' => null, // ✅ Prevent null property error
+            'current_transaction_bottles' => 0,
+            'user_name' => null
+        ]);
+    }
+
+
+
     public function bottleInserted(Request $request)
     {
-        try {
-            $userId = $request->input('user_id');
-            
-            if (!$userId) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'User ID is required'
-                ], 400);
-            }
-
-            $user = User::find($userId);
-            
-            if (!$user) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'User not found'
-                ], 404);
-            }
-
-            // Get points per bottle from settings (you might want to store this in a config table)
-            $pointsPerBottle = config('app.points_per_bottle', 10); // Default 10 points
-
-            // Create a new transaction
-            $transaction = Transaction::create([
-                'user_id' => $userId,
-                'total_bottles' => 1,
-                'total_points' => $pointsPerBottle,
-                'status' => 'completed',
-                'created_at' => now(),
-                'updated_at' => now()
-            ]);
-
-            // Create transaction item
-            TransactionItem::create([
-                'transaction_id' => $transaction->id,
-                'item_type' => 'bottle',
-                'quantity' => 1,
-                'points_per_item' => $pointsPerBottle,
-                'total_points' => $pointsPerBottle
-            ]);
-
-            // Update user's total points
-            $user->increment('total_points', $pointsPerBottle);
-
-            Log::info("Bottle inserted for user {$userId}, awarded {$pointsPerBottle} points");
-
-            return response()->json([
-                'success' => true,
-                'message' => 'Bottle recorded successfully',
-                'data' => [
-                    'transaction_id' => $transaction->id,
-                    'points_awarded' => $pointsPerBottle,
-                    'user_total_points' => $user->fresh()->total_points
-                ]
-            ]);
-
-        } catch (\Exception $e) {
-            Log::error('Bottle insertion failed: ' . $e->getMessage());
-            return response()->json([
-                'success' => false,
-                'message' => 'Error recording bottle insertion'
-            ], 500);
+        $user = User::where('is_logged_in', true)->first();
+        if (!$user) {
+            return response()->json(['success' => false, 'message' => 'No active user']);
         }
+
+        $pointsPerBottle = Cache::get('points_per_bottle', 10);
+
+        // Use cache for live bottle count
+        $key = "session_bottles_user_{$user->id}";
+        $current = Cache::get($key, 0) + 1;
+        Cache::put($key, $current, now()->addMinutes(10));
+
+        return response()->json([
+            'success' => true,
+            'current_bottles' => $current,
+            'points' => $current * $pointsPerBottle,
+            'points_per_bottle' => $pointsPerBottle,
+        ]);
     }
 
-    /**
-     * Get current user session status (for Arduino connection page)
-     */
-    public function getSessionStatus(Request $request)
+    public function getSessionStatus()
     {
-        try {
-            $userId = $request->input('user_id');
-            
-            if (!$userId) {
-                return response()->json([
-                    'logged_in' => false,
-                    'message' => 'User ID is required'
-                ], 400);
-            }
-
-            $user = User::find($userId);
-            
-            if (!$user) {
-                return response()->json([
-                    'logged_in' => false,
-                    'message' => 'User not found'
-                ], 404);
-            }
-
-            return response()->json([
-                'logged_in' => true,
-                'user_id' => $user->id,
-                'user_name' => $user->full_name,
-                'total_points' => $user->total_points ?? 0,
-                'points_per_bottle' => config('app.points_per_bottle', 10)
-            ]);
-
-        } catch (\Exception $e) {
-            Log::error('Session status check failed: ' . $e->getMessage());
+        $user = User::where('is_logged_in', true)->first();
+        if (!$user) {
             return response()->json([
                 'logged_in' => false,
-                'message' => 'Error checking session status'
-            ], 500);
+                'current_bottles' => 0,
+                'points' => 0,
+            ]);
         }
+
+        $pointsPerBottle = Cache::get('points_per_bottle', 10);
+
+        // ✅ Get current bottles from cache, default to 0 if cache was cleared
+        $key = "session_bottles_user_{$user->id}";
+        $current = Cache::get($key, 0);
+
+        return response()->json([
+            'logged_in' => true,
+            'user_name' => trim("{$user->fname} {$user->mname} {$user->lname}"),
+            'current_bottles' => $current,
+            'points' => $current * $pointsPerBottle,
+        ]);
+    }
+
+
+    // Add bottle manually (same as bottleInserted)
+
+
+    public function destroy(Request $request): RedirectResponse
+    {
+        $user = auth()->user();
+        if ($user) {
+            $user->is_logged_in = false;
+            $user->save();
+        }
+
+        Auth::guard('web')->logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect('/');
+    }
+
+    public function addBottle(Request $request)
+    {
+        $user = auth()->user();
+        if (!$user) {
+            return response()->json([
+                'success' => false,
+                'message' => 'No active user',
+            ]);
+        }
+
+        // Get current points per bottle (from cache or DB)
+        $pointsPerBottle = Cache::get('points_per_bottle', 10);
+
+        // Create a transaction item automatically
+        $transaction = $user->transactions()->create([
+            'total_bottles' => 1,
+            'total_points' => $pointsPerBottle,
+        ]);
+
+        $transaction->items()->create([
+            'quantity' => 1,
+            'points_per_bottle' => $pointsPerBottle,
+        ]);
+
+        // Update user's total points
+        $user->increment('total_points', $pointsPerBottle);
+
+        return response()->json([
+            'success' => true,
+            'total_points' => $user->total_points,
+            'points_per_bottle' => $pointsPerBottle,
+        ]);
     }
 }
-
-
