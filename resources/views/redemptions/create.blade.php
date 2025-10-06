@@ -4,8 +4,32 @@
 <div class="container mx-auto px-4 py-8">
     <div class="max-w-4xl mx-auto">
         <div class="mb-6">
-            <h1 class="text-3xl font-bold text-gray-900">Redeem Rewards</h1>
-            <p class="mt-2 text-sm text-gray-600">Your current points: <span class="font-semibold text-blue-600">{{ $userPoints }}</span></p>
+            @if($selectedReward)
+                <h1 class="text-3xl font-bold text-gray-900">Redeem: {{ $selectedReward->name }}</h1>
+                <p class="mt-2 text-sm text-gray-600">Your current points: <span class="font-semibold text-blue-600">{{ $userPoints }}</span></p>
+                
+                <div class="mt-4 bg-green-50 border border-green-200 rounded-md p-4">
+                    <div class="flex">
+                        <div class="flex-shrink-0">
+                            <svg class="h-5 w-5 text-green-400" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+                            </svg>
+                        </div>
+                        <div class="ml-3">
+                            <h3 class="text-sm font-medium text-green-800">
+                                Ready to Redeem
+                            </h3>
+                            <div class="mt-2 text-sm text-green-700">
+                                <p>You're about to redeem <strong>{{ $selectedReward->name }}</strong> for <strong>{{ $selectedReward->points_req }} points</strong>.</p>
+                                <p>Quantity is set to 1. You can adjust it below if needed.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            @else
+                <h1 class="text-3xl font-bold text-gray-900">Redeem Rewards</h1>
+                <p class="mt-2 text-sm text-gray-600">Your current points: <span class="font-semibold text-blue-600">{{ $userPoints }}</span></p>
+            @endif
         </div>
 
         @if(session('error'))
@@ -18,22 +42,25 @@
             <form method="POST" action="{{ route('redemptions.store') }}" id="redemption-form">
                 @csrf
                 
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+                <div class="grid {{ $selectedReward ? 'grid-cols-1 max-w-lg mx-auto' : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3' }} gap-6 mb-8">
                     @foreach($rewards as $reward)
-                        <div class="bg-white rounded-lg shadow-md border-2 border-gray-200 hover:border-blue-300 transition-colors duration-200">
-                            <div class="p-6">
-                                <div class="flex items-center justify-between mb-4">
-                                    <h3 class="text-lg font-semibold text-gray-900">{{ $reward->name }}</h3>
-                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                        <div class="bg-white rounded-lg shadow-md border-2 {{ $selectedReward ? 'border-green-300 hover:border-green-400' : 'border-gray-200 hover:border-blue-300' }} transition-colors duration-200 {{ $selectedReward ? 'ring-2 ring-green-100' : '' }} h-full flex flex-col">
+                            <div class="p-6 flex-1 flex flex-col">
+                                <!-- Header Section -->
+                                <div class="flex items-start justify-between mb-4">
+                                    <h3 class="text-lg font-semibold text-gray-900 flex-1 pr-2">{{ $reward->name }}</h3>
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800 flex-shrink-0">
                                         {{ $reward->stock }} in stock
                                     </span>
                                 </div>
                                 
+                                <!-- Description Section -->
                                 @if($reward->description)
-                                    <p class="text-sm text-gray-600 mb-4">{{ $reward->description }}</p>
+                                    <p class="text-sm text-gray-600 mb-4 flex-grow">{{ $reward->description }}</p>
                                 @endif
 
-                                <div class="flex items-center justify-between mb-4">
+                                <!-- Points and Status Section -->
+                                <div class="flex items-center justify-between mb-6">
                                     <div class="text-2xl font-bold text-blue-600">
                                         {{ $reward->points_req }} pts
                                     </div>
@@ -52,28 +79,43 @@
                                     @endif
                                 </div>
 
-                                @if($userPoints >= $reward->points_req && $reward->isAvailable())
-                                    <div class="flex items-center space-x-2">
-                                        <label for="reward_{{ $reward->id }}" class="text-sm font-medium text-gray-700">
-                                            Quantity:
-                                        </label>
-                                        <input type="number" 
-                                               id="reward_{{ $reward->id }}" 
-                                               name="rewards[{{ $reward->id }}][quantity]" 
-                                               min="0" 
-                                               max="{{ $reward->stock }}"
-                                               value="0"
-                                               class="w-20 px-2 py-1 border border-gray-300 rounded-md text-sm quantity-input"
-                                               data-reward-id="{{ $reward->id }}"
-                                               data-points-per-item="{{ $reward->points_req }}"
-                                               onchange="updateTotal()">
-                                        <input type="hidden" name="rewards[{{ $reward->id }}][reward_id]" value="{{ $reward->id }}">
-                                    </div>
-                                @else
-                                    <div class="text-gray-400 text-sm">
-                                        Cannot redeem this reward
-                                    </div>
-                                @endif
+                                <!-- Quantity Input Section - Fixed at bottom -->
+                                <div class="mt-auto">
+                                    @if($userPoints >= $reward->points_req && $reward->isAvailable())
+                                        <div class="bg-gray-50 rounded-lg p-4 border border-gray-200">
+                                            <div class="flex items-center justify-between">
+                                                <label for="reward_{{ $reward->id }}" class="text-sm font-medium text-gray-700">
+                                                    Quantity:
+                                                </label>
+                                                <div class="flex items-center space-x-2">
+                                                    <input type="number" 
+                                                           id="reward_{{ $reward->id }}" 
+                                                           name="rewards[{{ $reward->id }}][quantity]" 
+                                                           min="0" 
+                                                           max="{{ $reward->stock }}"
+                                                           value="{{ ($selectedReward && $selectedReward->id == $reward->id) ? '1' : '0' }}"
+                                                           class="w-20 px-3 py-2 border border-gray-300 rounded-md text-sm quantity-input text-center font-medium {{ ($selectedReward && $selectedReward->id == $reward->id) ? 'border-green-500 bg-green-50' : '' }} focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                                           data-reward-id="{{ $reward->id }}"
+                                                           data-points-per-item="{{ $reward->points_req }}"
+                                                           onchange="updateTotal()">
+                                                    <span class="text-xs text-gray-500">max {{ $reward->stock }}</span>
+                                                </div>
+                                            </div>
+                                            @if($selectedReward && $selectedReward->id == $reward->id)
+                                                <div class="text-green-600 text-xs font-medium mt-2 text-center">
+                                                    ✓ Pre-selected for redemption
+                                                </div>
+                                            @endif
+                                            <input type="hidden" name="rewards[{{ $reward->id }}][reward_id]" value="{{ $reward->id }}">
+                                        </div>
+                                    @else
+                                        <div class="bg-gray-100 rounded-lg p-4 border border-gray-200">
+                                            <div class="text-gray-500 text-sm text-center">
+                                                Cannot redeem this reward
+                                            </div>
+                                        </div>
+                                    @endif
+                                </div>
                             </div>
                         </div>
                     @endforeach
@@ -100,15 +142,30 @@
                 </div>
 
                 <div class="flex items-center justify-between">
-                    <a href="{{ route('redemptions.index') }}" 
-                       class="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded">
-                        Cancel
-                    </a>
+                    @if($selectedReward)
+                        <div class="flex space-x-3">
+                            <a href="{{ route('rewards.index') }}" 
+                               class="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded">
+                                <i class="fas fa-arrow-left mr-2"></i>
+                                Back to Rewards
+                            </a>
+                            <a href="{{ route('redemptions.create') }}" 
+                               class="bg-blue-300 hover:bg-blue-400 text-blue-800 font-bold py-2 px-4 rounded">
+                                <i class="fas fa-list mr-2"></i>
+                                View All Rewards
+                            </a>
+                        </div>
+                    @else
+                        <a href="{{ route('redemptions.index') }}" 
+                           class="bg-gray-300 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 rounded">
+                            Cancel
+                        </a>
+                    @endif
                     <button type="submit" 
                             id="submit-btn"
                             class="bg-green-500 hover:bg-green-700 text-white font-bold py-2 px-4 rounded disabled:opacity-50 disabled:cursor-not-allowed"
                             disabled>
-                        Redeem Selected Items
+                        {{ $selectedReward ? 'Redeem ' . $selectedReward->name : 'Redeem Selected Items' }}
                     </button>
                 </div>
             </form>
@@ -158,7 +215,15 @@ function updateTotal() {
 }
 
 // Initialize on page load
-document.addEventListener('DOMContentLoaded', updateTotal);
+document.addEventListener('DOMContentLoaded', function() {
+    updateTotal();
+    
+    // If there's a pre-selected reward, scroll to it
+    const preSelectedInput = document.querySelector('.quantity-input[value="1"]');
+    if (preSelectedInput) {
+        preSelectedInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+});
 
 // Handle form submission
 document.getElementById('redemption-form').addEventListener('submit', function(e) {

@@ -22,16 +22,32 @@ class RedemptionController extends Controller
         return view('redemptions.index', compact('redemptions'));
     }
 
-    public function create()
+    public function create(Request $request)
     {
-        $rewards = Reward::where('status', true)
-            ->where('stock', '>', 0)
-            ->orderBy('points_req', 'asc')
-            ->get();
-
         $userPoints = Auth::user()->total_points;
+        
+        // Check if a specific reward is pre-selected
+        $selectedRewardId = $request->get('reward');
+        $selectedReward = null;
+        $rewards = collect();
+        
+        if ($selectedRewardId) {
+            // Show only the specific reward
+            $selectedReward = Reward::find($selectedRewardId);
+            if (!$selectedReward || !$selectedReward->isAvailable()) {
+                return redirect()->route('redemptions.create')
+                    ->with('error', 'The selected reward is not available.');
+            }
+            $rewards = collect([$selectedReward]);
+        } else {
+            // Show all available rewards
+            $rewards = Reward::where('status', true)
+                ->where('stock', '>', 0)
+                ->orderBy('points_req', 'asc')
+                ->get();
+        }
 
-        return view('redemptions.create', compact('rewards', 'userPoints'));
+        return view('redemptions.create', compact('rewards', 'userPoints', 'selectedReward'));
     }
 
     public function store(Request $request)

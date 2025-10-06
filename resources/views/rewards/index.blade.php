@@ -64,8 +64,9 @@
                                 @endif
                                 @if($userPoints >= $reward->points_req && $reward->isAvailable())
                                     <a href="{{ route('redemptions.create', ['reward' => $reward->id]) }}" 
-                                       class="bg-green-500 hover:bg-green-700 text-white text-xs font-medium py-1 px-2 rounded">
-                                        Redeem
+                                       class="bg-green-500 hover:bg-green-700 text-white text-xs font-semibold py-2 px-3 rounded-lg shadow-sm hover:shadow-md transition-all duration-200 transform hover:-translate-y-0.5">
+                                        <i class="fas fa-gift mr-1"></i>
+                                        Redeem Now
                                     </a>
                                 @elseif($userPoints < $reward->points_req)
                                     <span class="bg-gray-100 text-gray-500 text-xs font-medium py-1 px-2 rounded">
